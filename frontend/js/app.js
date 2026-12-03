@@ -694,7 +694,26 @@
     back() { S.sel = null; S.cancelling = false; return render(); },
     docancel() { S.cancelling = true; return render(); },
     nocancel() { S.cancelling = false; return render(); },
-    edittrip(id) { S.et = id; return render(); },
+    
+async edittrip(id) {
+  S.et = id;
+
+  await renderView();
+
+  const form = document.querySelector(
+    '#view form[data-form="trip"]'
+  );
+
+  if (form) {
+    form.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+
+    form.querySelector('input[name="origin"]')?.focus();
+  }
+},
+
     canceledit() { S.et = null; return render(); },
     showreg() { S.reg = true; S.page = 'login'; return render(); },
     showlogin() { S.reg = false; S.page = 'login'; return render(); },
