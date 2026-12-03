@@ -586,11 +586,49 @@
       S.cancelling = false; await render();
     },
     async trip(d) {
-      const body = { origin: d.origin, destination: d.destination, time: d.time, capacity: d.capacity, fare: d.fare, date: d.date || '', busType: d.busType || 'ordinary' };
-      if (!body.origin.trim() || !body.destination.trim() || !body.time || !String(body.capacity).trim() || !String(body.fare).trim()) throw new Error('Fill in origin, destination, time, capacity and fare.');
-      if (S.et) await api('/api/v1/trips/' + S.et, { method: 'PATCH', body }); else await api('/api/v1/trips', { method: 'POST', body });
-      S.et = null; await render();
-    },
+  const validBusTypes = ['sleeper', 'aircon', 'ordinary'];
+
+  if (!validBusTypes.includes(d.busType)) {
+    throw new Error('Please select a valid bus type.');
+  }
+
+  const body = {
+    origin: d.origin,
+    destination: d.destination,
+    time: d.time,
+    capacity: d.capacity,
+    fare: d.fare,
+    date: d.date || '',
+    busType: d.busType
+  };
+
+  if (
+    !body.origin.trim() ||
+    !body.destination.trim() ||
+    !body.time ||
+    !String(body.capacity).trim() ||
+    !String(body.fare).trim()
+  ) {
+    throw new Error(
+      'Fill in origin, destination, time, capacity and fare.'
+    );
+  }
+
+  if (S.et) {
+    await api('/api/v1/trips/' + S.et, {
+      method: 'PATCH',
+      body
+    });
+  } else {
+    await api('/api/v1/trips', {
+      method: 'POST',
+      body
+    });
+  }
+
+  S.et = null;
+  await render();
+},
     async report(d) {
       if (!d.from || !d.to) throw new Error('Choose both dates.');
       if (d.from > d.to) throw new Error('The start date must come before the end date.');

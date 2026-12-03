@@ -45,24 +45,51 @@ router.get('/:id/seats', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+
 router.post('/', requireStaffOrAdmin, async (req, res, next) => {
   try {
     const errors = validateTrip(req.body);
-    if (req.body.busType && !BUS_TYPES.includes(req.body.busType)) errors.push('Choose a valid bus type.');
-    if (errors.length) return res.status(400).json({ error: errors.join(' ') });
-    const { origin, destination, time, capacity, fare, date, busType } = req.body;
-    const t = await Trip.create({
-      origin: origin.trim(),
-      destination: destination.trim(),
+
+    if (errors.length) {
+      return res.status(400).json({
+        error: errors.join(' ')
+      });
+    }
+
+    const {
+      origin,
+      destination,
       time,
-      capacity: Number(capacity),
-      fare: Number(fare),
-      date: String(date || '').trim(),
-      busType: BUS_TYPES.includes(busType) ? busType : 'ordinary'
-    });
-    res.status(201).json(t);
-  } catch (e) { next(e); }
+      capacity,
+      fare,
+      date,
+      busType
+    } = req.body;
+
+    // Validate selected bus type
+    if (!BUS_TYPES.includes(busType)) {
+      return res.status(400).json({
+        error: 'Please select a valid bus type.'
+      });
+    }
+
+const t = await Trip.create({
+  origin: origin.trim(),
+  destination: destination.trim(),
+  time,
+  capacity: Number(capacity),
+  fare: Number(fare),
+  date: String(date || '').trim(),
+  busType
 });
+
+    res.status(201).json(t);
+
+  } catch (e) {
+    next(e);
+  }
+});
+
 
 router.patch('/:id', requireStaffOrAdmin, async (req, res, next) => {
   try {
