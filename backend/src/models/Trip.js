@@ -6,5 +6,6 @@ module.exports = mongoose.model('Trip', new mongoose.Schema({
   capacity: { type: Number, required: true, min: 1, max: 60 },
   fare: { type: Number, required: true, min: 0 },
   date: { type: String, default: '' },
+  busType: { type: String, enum: ['sleeper', 'aircon', 'ordinary'], default: 'ordinary' },
   active: { type: Boolean, default: true }
 }, { timestamps: true }));
